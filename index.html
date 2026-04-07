@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>How India Made Mobile Calls So Cheap — Goutami Nuchu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  .auth-photo-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 18px auto;
+    background: #fff7f0;
+    border-radius: 50%;
+    box-shadow: 0 6px 32px rgba(232,98,26,0.13);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #fff;
+  }
+  .auth-photo {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+
+  object-fit: cover;
+
+  /* THIS is what actually fixes visibility */
+  object-position: 50% 20%; /* tweak this */
+
+  border: 4px solid var(--accent);
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+
+  display: block;
+}
+  .auth-ring {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 2.5px solid var(--accent2);
+    pointer-events: none;
+  }
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --card: #f5f0e8;
+  --card2: #fff9f0;
+  --border: #e8e0d0;
+  --border2: #d4c9b0;
+  --ink: #1a1410;
+  --ink2: #4a3f35;
+  --ink3: #8c7c6c;
+  --ink4: #b5a898;
+  --accent: #e8621a;
+  --accent2: #c94d0a;
+  --accent-light: #fff3ec;
+  --accent-mid: #fde8d8;
+  --gold: #c8962a;
+  --green: #2a7a4a;
+  --green-light: #edf7f2;
+  --serif: 'Playfair Display', 'DM Serif Display', Georgia, serif;
+  --body: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.85;
+  overflow-x: hidden;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* Progress bar */
+#prog {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  z-index: 1000; width: 0%; transition: width .06s;
+}
+
+/* ── MASTHEAD ── */
+.masthead {
+  background: var(--accent);
+  color: #fff;
+  text-align: center;
+  padding: 9px 20px;
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative; z-index: 10;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 0;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(232,98,26,.1);
+}
+.header-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between; height: 68px;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 26px; font-weight: 800;
+  color: var(--ink); text-decoration: none;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--accent); }
+nav { display: flex; gap: 28px; align-items: center; }
+nav a {
+  font-family: var(--body); font-size: 12px;
+  font-weight: 500; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--ink3);
+  text-decoration: none; transition: color .2s;
+}
+nav a:hover { color: var(--accent); }
+.nav-cta {
+  background: var(--accent) !important;
+  color: #fff !important;
+  padding: 8px 18px !important;
+  letter-spacing: 1.5px;
+}
+.nav-cta:hover { background: var(--accent2) !important; }
+
+/* ── HERO SECTION ── */
+.hero-section {
+  background: linear-gradient(135deg, #1a0f08 0%, #2d1a0e 50%, #1a1008 100%);
+  position: relative; overflow: hidden;
+  padding: 80px 32px 72px;
+  z-index: 1;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&q=80') center/cover no-repeat;
+  opacity: 0.18;
+}
+.hero-pattern {
+  position: absolute; inset: 0; z-index: 0;
+  background-image: radial-gradient(circle at 20% 50%, rgba(232,98,26,.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(200,150,42,.12) 0%, transparent 40%);
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 800px; margin: 0 auto; text-align: center;
+}
+.hero-cat {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(232,98,26,.2); border: 1px solid rgba(232,98,26,.4);
+  color: #f4a56a; padding: 6px 16px;
+  font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 28px; border-radius: 2px;
+}
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5.5vw, 68px);
+  font-weight: 800; line-height: 1.06;
+  color: #fff; margin-bottom: 22px;
+}
+.hero-title em { color: #f4a56a; font-style: italic; }
+.hero-sub {
+  font-size: 18px; color: rgba(255,255,255,.7);
+  line-height: 1.65; margin-bottom: 36px;
+  max-width: 600px; margin-left: auto; margin-right: auto;
+}
+.hero-meta {
+  display: flex; align-items: center; justify-content: center;
+  gap: 24px; flex-wrap: wrap;
+}
+.hero-author {
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-av {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: rgba(255,255,255,.1); border: 2px solid rgba(232,98,26,.5);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.hero-av img { width: 100%; height: 100%; object-fit: cover; }
+.hero-av-init {
+  font-family: var(--serif); font-size: 18px; font-weight: 700; color: #f4a56a;
+}
+.hero-name { font-size: 14px; font-weight: 600; color: #fff; }
+.hero-date { font-size: 12px; color: rgba(255,255,255,.5); }
+.hero-sep { width: 1px; height: 32px; background: rgba(255,255,255,.2); }
+.hero-pill {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  padding: 5px 14px; font-size: 12px; color: rgba(255,255,255,.6);
+  border-radius: 20px;
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  background: var(--accent);
+  padding: 0; position: relative; z-index: 2;
+}
+.stats-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+}
+.stat-col {
+  padding: 28px 32px; text-align: center;
+  border-right: 1px solid rgba(255,255,255,.15);
+}
+.stat-col:last-child { border-right: none; }
+.stat-val {
+  font-family: var(--serif); font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800; color: #fff; line-height: 1;
+}
+.stat-lbl {
+  font-size: 11px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,.65); margin-top: 5px;
+}
+
+/* ── MAIN LAYOUT ── */
+.wrap {
+  max-width: 1200px; margin: 0 auto;
+  padding: 72px 32px;
+  display: grid; grid-template-columns: 1fr 300px;
+  gap: 80px; position: relative; z-index: 1;
+}
+@media(max-width:900px) { .wrap { grid-template-columns: 1fr; gap: 48px; } }
+
+/* ── ARTICLE ── */
+article { animation: fadeUp .9s ease both; }
+
+.section-img {
+  width: 100%; border-radius: 4px; overflow: hidden;
+  margin: 40px 0; position: relative;
+  box-shadow: 0 8px 40px rgba(0,0,0,.12);
+}
+.section-img img {
+  width: 100%; height: auto; display: block;
+  transition: transform .5s ease;
+}
+.section-img:hover img { transform: scale(1.02); }
+.img-caption {
+  background: var(--card); padding: 10px 16px;
+  font-size: 12px; color: var(--ink3); font-style: italic;
+  border-top: 2px solid var(--accent);
+}
+
+.prose p {
+  margin-bottom: 26px; color: var(--ink2);
+  font-size: 17px; line-height: 1.9;
+}
+.drop-cap::first-letter {
+  font-family: var(--serif); font-size: 90px;
+  font-weight: 800; float: left;
+  line-height: .72; padding-right: 14px; padding-top: 12px;
+  color: var(--accent);
+}
+
+.prose h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.5vw, 38px);
+  font-weight: 700; color: var(--ink);
+  margin: 64px 0 20px; padding-top: 48px;
+  border-top: 2px solid var(--border);
+  line-height: 1.15;
+}
+.prose h2 .sn {
+  display: block; font-family: var(--body);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 10px;
+}
+.prose h3 {
+  font-family: var(--serif); font-size: 22px;
+  font-weight: 600; color: var(--ink);
+  margin: 38px 0 14px;
+}
+
+/* Pull quote */
+.pq {
+  margin: 48px 0;
+  padding: 32px 40px;
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  position: relative;
+}
+.pq::before {
+  content: '\201C';
+  font-family: var(--serif); font-size: 120px;
+  color: var(--accent); opacity: .12;
+  position: absolute; top: -20px; left: 18px; line-height: 1;
+  pointer-events: none;
+}
+.pq p {
+  font-family: var(--serif) !important;
+  font-size: clamp(19px, 2.5vw, 24px) !important;
+  font-style: italic; font-weight: 600 !important;
+  color: var(--ink) !important;
+  line-height: 1.5 !important; margin: 0 !important;
+}
+
+/* Callout */
+.callout {
+  background: var(--green-light);
+  border: 1px solid rgba(42,122,74,.25);
+  padding: 22px 26px; margin: 32px 0; border-radius: 4px;
+}
+.callout-lbl {
+  font-family: var(--body); font-size: 10px;
+  font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--green); margin-bottom: 8px;
+}
+.callout p { font-size: 15px !important; margin: 0 !important; color: var(--ink2) !important; }
+
+/* Fact grid */
+.fact-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px; background: var(--border); border: 1px solid var(--border);
+  margin: 40px 0;
+}
+.fact-item {
+  background: var(--surface); padding: 24px 16px; text-align: center;
+}
+.fact-num {
+  font-family: var(--serif); font-size: 36px;
+  font-weight: 800; color: var(--accent); line-height: 1;
+}
+.fact-lbl { font-size: 12px; color: var(--ink3); margin-top: 6px; font-weight: 500; }
+
+/* Timeline */
+.timeline { margin: 40px 0; border-left: 3px solid var(--accent); padding-left: 32px; }
+.tl-item { position: relative; margin-bottom: 32px; }
+.tl-item::before {
+  content: ''; position: absolute; left: -42px; top: 7px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.tl-yr {
+  font-family: var(--body); font-size: 11px;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 4px;
+}
+.tl-p { font-size: 15px !important; margin: 0 !important; color: var(--ink2) !important; line-height: 1.65 !important; }
+
+/* Table */
+.dt-wrap { overflow-x: auto; margin: 40px 0; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+.dt { width: 100%; border-collapse: collapse; font-family: var(--body); font-size: 14px; }
+.dt th {
+  background: var(--ink); color: #fff;
+  padding: 14px 18px; text-align: left;
+  font-weight: 600; letter-spacing: 1.5px; font-size: 11px; text-transform: uppercase;
+}
+.dt td { padding: 14px 18px; border-bottom: 1px solid var(--border); color: var(--ink2); }
+.dt tr:hover td { background: var(--accent-light); }
+.hi { color: var(--accent) !important; font-weight: 700; }
+
+/* Ornament */
+.orn {
+  text-align: center; margin: 52px 0;
+  display: flex; align-items: center; gap: 16px;
+}
+.orn hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+.orn-g {
+  display: inline-block; width: 8px; height: 8px;
+  background: var(--accent); transform: rotate(45deg);
+}
+
+/* Closing */
+.closing {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  padding: 52px 48px; margin: 60px 0 0;
+  position: relative; overflow: hidden;
+  border-radius: 4px;
+}
+.closing::before {
+  content: '';
+  position: absolute; width: 400px; height: 400px; border-radius: 50%;
+  background: rgba(255,255,255,.05); right: -120px; top: -150px;
+}
+.closing-lbl {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,.65); margin-bottom: 16px;
+}
+.closing p {
+  font-family: var(--serif) !important;
+  font-size: clamp(20px, 2.5vw, 28px) !important;
+  font-weight: 400 !important; font-style: italic;
+  line-height: 1.65 !important; color: #fff !important; margin: 0 !important;
+}
+.closing p em { color: #ffd9b5; font-style: normal; font-weight: 700; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; }
+.tag {
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  padding: 6px 14px; border: 1.5px solid var(--border2);
+  color: var(--ink3); text-transform: uppercase; cursor: pointer;
+  transition: all .2s; border-radius: 2px;
+}
+.tag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* ── SIDEBAR ── */
+aside { animation: fadeUp .9s ease .2s both; }
+
+.sb-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent); margin-bottom: 20px;
+}
+.sb-sec { margin-bottom: 44px; }
+
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 32px 24px; text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+.auth-photo-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 18px;
+  background: #fff7f0;
+  border-radius: 50%;
+  box-shadow: 0 4px 24px rgba(232,98,26,0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-photo {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--accent);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  display: block;
+}
+.auth-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+.auth-initials {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 36px; font-weight: 800; color: #fff;
+  border: 3px solid var(--accent);
+}
+.auth-name { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.auth-role { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--ink3); margin-bottom: 14px; }
+.auth-bio { font-size: 13px; color: var(--ink3); line-height: 1.7; margin-bottom: 20px; }
+.socials { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.s-btn {
+  padding: 7px 12px;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--ink3); cursor: pointer;
+  transition: all .2s; text-decoration: none; font-weight: 600;
+  font-family: var(--body);
+}
+.s-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* Sidebar stats */
+.stat-blk {
+  border: 1px solid var(--border); padding: 20px 18px;
+  margin-bottom: 10px; background: var(--surface);
+  transition: all .2s; border-left: 4px solid var(--accent);
+}
+.stat-blk:hover { box-shadow: 0 4px 16px rgba(232,98,26,.1); }
+.stat-blk-val { font-family: var(--serif); font-size: 32px; font-weight: 800; color: var(--accent); line-height: 1; }
+.stat-blk-lbl { font-size: 12px; color: var(--ink3); margin-top: 4px; font-weight: 500; }
+
+/* Newsletter */
+.nl-box {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  padding: 28px 22px;
+}
+.nl-box h4 { font-family: var(--serif); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.nl-box p { font-size: 13px; color: rgba(255,255,255,.75); margin-bottom: 16px; line-height: 1.55; }
+.nl-input {
+  width: 100%; padding: 11px 14px;
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+  color: #fff; font-family: var(--body); font-size: 13px;
+  margin-bottom: 10px; outline: none; transition: border-color .2s;
+}
+.nl-input::placeholder { color: rgba(255,255,255,.5); }
+.nl-input:focus { border-color: rgba(255,255,255,.7); }
+.nl-btn {
+  width: 100%; padding: 11px;
+  background: #fff; color: var(--accent); border: none;
+  font-family: var(--body); font-size: 12px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all .2s;
+}
+.nl-btn:hover { background: var(--ink); color: #fff; }
+
+/* Related reading */
+.rel-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.rel-item:last-child { border-bottom: none; }
+.rel-n {
+  font-family: var(--serif); font-size: 32px; font-weight: 800;
+  color: var(--border2); line-height: 1; flex-shrink: 0; min-width: 36px;
+}
+.rel-t {
+  font-size: 13px; font-weight: 600; color: var(--ink2);
+  line-height: 1.45; margin-bottom: 4px; transition: color .2s;
+}
+.rel-item:hover .rel-t { color: var(--accent); }
+.rel-d { font-size: 11px; color: var(--ink4); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  padding: 64px 32px 40px;
+  position: relative; z-index: 1;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; }
+.footer-top {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 48px; margin-bottom: 48px;
+  padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.1);
+}
+@media(max-width:768px) { .footer-top { grid-template-columns: 1fr; gap: 32px; } }
+.ft-brand { }
+.ft-logo { font-family: var(--serif); font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 12px; }
+.ft-logo span { color: var(--accent); }
+.ft-desc { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.65; margin-bottom: 20px; }
+.ft-social { display: flex; gap: 8px; }
+.ft-s {
+  width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: rgba(255,255,255,.45); cursor: pointer;
+  transition: all .2s; text-decoration: none;
+}
+.ft-s:hover { border-color: var(--accent); color: var(--accent); }
+.ft-col h5 {
+  font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,.35); margin-bottom: 18px;
+  padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.ft-col a {
+  display: block; font-size: 13px; color: rgba(255,255,255,.55);
+  text-decoration: none; margin-bottom: 10px; transition: color .2s;
+}
+.ft-col a:hover { color: var(--accent); }
+.ft-col a.contact-link { display: flex; align-items: center; gap: 8px; }
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.ft-copy { font-size: 12px; color: rgba(255,255,255,.3); }
+.ft-made { font-size: 12px; color: rgba(255,255,255,.3); }
+.ft-made span { color: var(--accent); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity:0; transform: translateY(28px); } to { opacity:1; transform:translateY(0); } }
+.reveal { opacity:0; transform:translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.vis { opacity:1; transform:translateY(0); }
+
+@media(max-width:600px) {
+  .stats-inner { grid-template-columns: 1fr; }
+  .stat-col { border-right: none; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .pq { padding: 22px 22px 22px 24px; }
+  .closing { padding: 36px 24px; }
+  .hero-section { padding: 56px 20px 52px; }
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<div class="masthead">Goutami Nuchu &nbsp;·&nbsp; Technology &amp; Society &nbsp;·&nbsp; April 7, 2026</div>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">Goutami<span>.</span></a>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Technology</a>
+      <a href="#">Society</a>
+      <a href="#">India</a>
+      <a href="#">Archives</a>
+      <a href="#" class="nav-cta">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero-section">
+  <div class="hero-pattern"></div>
+  <div class="hero-inner">
+    <div class="hero-cat">📡 Telecom &amp; Innovation</div>
+    <h1 class="hero-title">How India Made Mobile Calls So Cheap That the <em>World Had to Follow</em></h1>
+    <p class="hero-sub">India didn't invent mobile phones. It rewrote the economics of telecom — and quietly connected billions who were never meant to be connected.</p>
+    <div class="hero-meta">
+      <div class="hero-author">
+        <div class="hero-av"><div class="hero-av-init">GN</div></div>
+        <div>
+          <div class="hero-name">Goutami Nuchu</div>
+          <div class="hero-date">April 7, 2026 · Hyderabad, India</div>
+        </div>
+      </div>
+      <div class="hero-sep"></div>
+      <div class="hero-pill">9 min read</div>
+      <div class="hero-pill">📍 Hyderabad</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BAR ── -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-col">
+      <div class="stat-val">1.1B</div>
+      <div class="stat-lbl">Mobile Users Today</div>
+    </div>
+    <div class="stat-col">
+      <div class="stat-val">₹0.10</div>
+      <div class="stat-lbl">Per Minute Call Cost</div>
+    </div>
+    <div class="stat-col">
+      <div class="stat-val">40×</div>
+      <div class="stat-lbl">Growth in One Decade</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="wrap">
+
+<article>
+  <div class="prose">
+
+    <p class="drop-cap">In the early 2000s, mobile phones were status symbols — not everyday tools. A single minute of conversation cost ₹5 to ₹10. Owning a handset signalled wealth. Networks were patchy, handsets were heavy, and most people across India's towns and villages simply could not afford to participate. The global telecom industry had been designed, from its earliest days, for high-income users in developed nations.</p>
+
+    <p>Then came a question that changed everything: <strong>How do you build a telecom network for a billion people who earn very little?</strong> Most countries didn't bother asking it. India had no choice but to answer it.</p>
+
+    <div class="pq"><p>"India didn't invent GSM. It did something harder — it made GSM work at extreme scale with almost no money."</p></div>
+
+    <!-- Real image: Indian street with mobile phones -->
+    <div class="section-img reveal">
+      <img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=900&q=80" alt="India's telecom revolution — mobile phones connecting millions" loading="lazy">
+      <div class="img-caption">India's telecom landscape transformed from urban luxury to rural necessity within a decade.</div>
+    </div>
+
+    <h2><span class="sn">Section 01</span>The Era When Mobile Was a Luxury</h2>
+    <p>Before India's disruption, the telecom model was elegantly simple and brutally exclusive. Operators built expensive infrastructure, charged high prices, and targeted premium users. The math worked fine — in places where most people could afford it. India's reality was categorically different.</p>
+
+    <div class="fact-row reveal">
+      <div class="fact-item"><div class="fact-num">&lt;1%</div><div class="fact-lbl">Network penetration late 1990s</div></div>
+      <div class="fact-item"><div class="fact-num">₹1–3k</div><div class="fact-lbl">Average monthly income</div></div>
+      <div class="fact-item"><div class="fact-num">10M</div><div class="fact-lbl">Total subscribers in 2000</div></div>
+      <div class="fact-item"><div class="fact-num">₹10</div><div class="fact-lbl">Cost per call minute</div></div>
+    </div>
+
+    <p>If India had followed the Western model, it would have connected perhaps 50 million wealthy users and left nearly a billion people entirely outside the digital economy. Operators faced a stark choice: target the few rich users with high prices, or target everyone with ultra-low prices and massive scale. India chose scale — and changed the rules permanently.</p>
+
+    <h2><span class="sn">Section 02</span>Breaking the Rules — India's Four Shifts</h2>
+    <p>India's telecom revolution was not a single invention. It was a systematic dismantling of every assumption the global industry held sacred. Four interlocking shifts made it possible.</p>
+
+    <h3>1 · Extreme Network Density Optimisation</h3>
+    <p>Rather than simply building more towers, Indian operators engineered a different relationship between infrastructure and users. Tighter cell planning, smarter traffic-shaping, and better spectrum management meant each tower served vastly more subscribers than comparable networks in Europe or North America.</p>
+
+    <div class="callout reveal">
+      <div class="callout-lbl">✓ Key Result</div>
+      <p>Capital expenditure per user dropped by an estimated 30–40% compared with Western deployment models. India became one of the most cost-efficient large-scale networks on Earth.</p>
+    </div>
+
+    <h3>2 · Ultra-Low, Micro-Pricing Models</h3>
+    <p>India killed per-minute billing. In its place came per-second billing, recharges starting at ₹10, and prepaid plans that let users spend exactly what they had. Over 90% of India's mobile users are prepaid. At peak disruption, average call costs dropped below ₹0.10 per minute — among the lowest rates anywhere in the world.</p>
+
+    <!-- Real image: prepaid recharge -->
+    <div class="section-img reveal">
+      <img src="https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=900&q=80" alt="Mobile prepaid culture in India" loading="lazy">
+      <div class="img-caption">Prepaid recharge culture — as low as ₹10 — democratised mobile access across India's 640,000 villages.</div>
+    </div>
+
+    <h3>3 · Infrastructure Sharing &amp; Tower Consolidation</h3>
+    <p>Instead of every operator duplicating expensive mast infrastructure, India institutionalised sharing. Tower companies like Indus Towers and Bharti Infratel scaled at extraordinary speed. Rural India got covered faster and cheaper than comparable markets in supposedly advanced economies.</p>
+
+    <div class="callout reveal">
+      <div class="callout-lbl">🌍 The Ripple Effect</div>
+      <p>Africa and Southeast Asia studied this model and replicated it directly — shared towers, prepaid dominance, and rural-frugal networks. African mobile penetration grew from under 10% in 2000 to over 50% today.</p>
+    </div>
+
+    <h3>4 · Frugal Engineering — Doing More With Less</h3>
+    <p>India's telecom revolution was not about luxury hardware. It was about ruthless efficiency: low-cost modular equipment in rural areas, predictive maintenance to cut downtime, and a relentless focus on scalable software over expensive proprietary gear. The industry later gave this mindset a name — frugal innovation, or <em>jugaad</em>. In telecom, India mastered it first.</p>
+
+    <div class="orn"><hr><div class="orn-g"></div><hr></div>
+
+    <h2><span class="sn">Section 03</span>The Global Ripple Effect</h2>
+    <p>India's revolution didn't stay within its own borders. It forced a fundamental rethinking of how the global telecom industry understood profit. The old dogma: profit equals high price per user. India's new proof: profit equals massive scale at low price.</p>
+
+    <div class="timeline reveal">
+      <div class="tl-item"><div class="tl-yr">Late 1990s</div><p class="tl-p">India's mobile penetration sits below 1%. Calls cost ₹5–10 per minute. Telecom is a luxury for the urban wealthy.</p></div>
+      <div class="tl-item"><div class="tl-yr">2000 – 2005</div><p class="tl-p">Operators begin radical pricing experiments. Per-second billing and ₹10 recharges emerge. Subscriber base begins its steep climb.</p></div>
+      <div class="tl-item"><div class="tl-yr">2005 – 2010</div><p class="tl-p">Shared tower infrastructure scales. Rural coverage expands dramatically. 400 million subscribers by 2010 — a 40× increase in one decade.</p></div>
+      <div class="tl-item"><div class="tl-yr">2010 – 2016</div><p class="tl-p">Africa and Southeast Asia adopt the Indian model. Prepaid, micro-pricing, and tower sharing become the emerging-market standard.</p></div>
+      <div class="tl-item"><div class="tl-yr">2016 – Present</div><p class="tl-p">Jio's data revolution extends the model to internet access. UPI, digital payments, and India's digital public infrastructure boom follow.</p></div>
+    </div>
+
+    <!-- Real image: India digital connectivity -->
+    <div class="section-img reveal">
+      <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?w=900&q=80" alt="India's digital connectivity boom" loading="lazy">
+      <div class="img-caption">The global spread of India's low-cost telecom model — from Hyderabad to Nairobi to Jakarta.</div>
+    </div>
+
+    <h2><span class="sn">Section 04</span>The Numbers That Make It Real</h2>
+
+    <div class="dt-wrap reveal">
+      <table class="dt">
+        <thead><tr><th>Metric</th><th>1999 – 2000</th><th>2010</th><th>2025</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile Penetration</td><td>~0.5 – 1%</td><td>~40 – 50%</td><td class="hi">&gt;90% of adults</td></tr>
+          <tr><td>Total Subscribers</td><td>~10 million</td><td>~400 million</td><td class="hi">~1.1 billion</td></tr>
+          <tr><td>Typical Call Cost / min</td><td>₹5 – ₹10</td><td>~₹0.50 – ₹1</td><td class="hi">Often &lt;₹0.10</td></tr>
+          <tr><td>Western Market Rate</td><td>5 – 10× higher</td><td>3 – 5× higher</td><td class="hi">Still higher in many</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="sn">Section 05</span>The Deeper Mindset Shift</h2>
+    <p>Most technology innovation happens along a familiar axis: faster, more powerful, more premium. India's telecom revolution happened on a completely different axis. It optimised for constraints — low income, weak infrastructure, vast geography — rather than for performance. Affordability over prestige. Scale over margin. Utility over exclusivity.</p>
+
+    <div class="pq reveal"><p>"India proved that 'cheap, reliable, and scalable' can beat 'expensive and exclusive' — and that's why the world had to follow."</p></div>
+
+    <p>The cheap-call habit trained a billion people to use mobile devices daily. That daily habit made it trivially easy, years later, to adopt ₹1 data plans, UPI payments, and app-based services. India did not just build a telecom network. It built a nation of digital-first users who later powered one of the most ambitious digital public infrastructure programmes anywhere in the world.</p>
+
+    <div class="closing reveal">
+      <div class="closing-lbl">Final Thought</div>
+      <p>India didn't invent mobile communication. It made it <em>accessible to the masses</em> — and in doing so, quietly rewrote the economics of telecom for the entire world. That is not a footnote in the history of technology. It is one of the defining infrastructure stories of our era.</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">Telecom Innovation</span><span class="tag">India Tech</span>
+      <span class="tag">GSM Economics</span><span class="tag">Digital Inclusion</span>
+      <span class="tag">Frugal Engineering</span><span class="tag">Emerging Markets</span>
+      <span class="tag">Mobile History</span>
+    </div>
+
+  </div>
+</article>
+
+<!-- ── SIDEBAR ── -->
+<aside>
+
+  <div class="sb-sec">
+  <div class="sb-lbl">About the Author</div>
+
+  <div class="auth-card">
+    <div class="auth-photo-wrap">
+      <div class="auth-ring"></div>
+      <img src="images/profilepic.jpeg" alt="Goutami Nuchu" class="auth-photo">
+    </div>
+
+    <div class="auth-name">Goutami Nuchu</div>
+    <div class="auth-role">Writer · Technology & Society</div>
+
+    <p class="auth-bio">
+      Goutami writes about the intersections of technology, policy, and everyday life — 
+      with a focus on how innovation shapes emerging economies. Based in Hyderabad, India.
+    </p>
+
+    <div class="socials">
+      <a class="s-btn" href="https://www.instagram.com/gautami_007" target="_blank">
+        Instagram
+      </a>
+      <a class="s-btn" href="https://www.linkedin.com/in/goutami-nuchu-b780a9285" target="_blank">
+        LinkedIn
+      </a>
+      <a class="s-btn" href="mailto:gouthaminurchu@gmail.com">
+        Email
+      </a>
+      <a class="s-btn" href="https://www.threads.com/@gautami_007" target="_blank">
+        Threads
+      </a>
+    </div>
+  </div>
+</div>
+
+  <div class="sb-sec">
+    <div class="sb-lbl">By the Numbers</div>
+    <div class="stat-blk"><div class="stat-blk-val">1.1B</div><div class="stat-blk-lbl">Mobile connections in India today</div></div>
+    <div class="stat-blk"><div class="stat-blk-val">₹0.10</div><div class="stat-blk-lbl">Average cost per minute at peak disruption</div></div>
+    <div class="stat-blk"><div class="stat-blk-val">40×</div><div class="stat-blk-lbl">Subscriber growth, 2000 to 2010</div></div>
+    <div class="stat-blk"><div class="stat-blk-val">90%</div><div class="stat-blk-lbl">Indian users on prepaid plans</div></div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-lbl">Newsletter</div>
+    <div class="nl-box">
+      <h4>Stay Informed</h4>
+      <p>One essay a week on technology, society, and the ideas shaping our world.</p>
+      <input class="nl-input" type="email" placeholder="Your email address" id="nlEmail">
+      <button class="nl-btn" id="nlBtn">Subscribe →</button>
+    </div>
+  </div>
+
+  <div class="sb-sec">
+    <div class="sb-lbl">Related Reading</div>
+    <div class="rel-item"><div class="rel-n">01</div><div><div class="rel-t">How UPI Quietly Became the World's Largest Payments Network</div><div class="rel-d">March 2026</div></div></div>
+    <div class="rel-item"><div class="rel-n">02</div><div><div class="rel-t">The Jio Effect: When One Company Rewired a Nation's Internet</div><div class="rel-d">February 2026</div></div></div>
+    <div class="rel-item"><div class="rel-n">03</div><div><div class="rel-t">Frugal Engineering: India's Most Underrated Export</div><div class="rel-d">January 2026</div></div></div>
+    <div class="rel-item"><div class="rel-n">04</div><div><div class="rel-t">Why Africa Copied India's Telecom Playbook</div><div class="rel-d">December 2025</div></div></div>
+  </div>
+
+</aside>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="ft-brand">
+        <div class="ft-logo">Goutami<span>.</span></div>
+        <p class="ft-desc">Writing about technology, society, and the ideas shaping emerging economies. Based in Hyderabad, India.</p>
+        <div class="ft-social">
+          <a class="ft-s" href="https://www.instagram.com/gautami_007?igsh=dWJmMmFuODgyaTJx" target="_blank" title="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="ft-s" href="https://www.linkedin.com/in/goutami-nuchu-b780a9285?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" title="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a class="ft-s" href="mailto:gouthaminurchu@gmail.com" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </a>
+          <a class="ft-s" href="https://www.threads.com/@gautami_007" target="_blank" title="Threads">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12a3 3 0 1 0 6 0 5 5 0 0 0-5-5"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h5>Topics</h5>
+        <a href="#">Technology</a>
+        <a href="#">Society</a>
+        <a href="#">India</a>
+        <a href="#">Digital Economy</a>
+        <a href="#">Innovation</a>
+      </div>
+      <div class="ft-col">
+        <h5>Connect</h5>
+        <a href="https://www.instagram.com/gautami_007?igsh=dWJmMmFuODgyaTJx" target="_blank" class="contact-link">📸 @gautami_007</a>
+        <a href="https://www.linkedin.com/in/goutami-nuchu-b780a9285" target="_blank" class="contact-link">💼 Goutami Nuchu</a>
+        <a href="mailto:gouthaminurchu@gmail.com" class="contact-link">✉️ gouthaminurchu@gmail.com</a>
+        <a href="https://www.threads.com/@gautami_007" target="_blank" class="contact-link">🧵 @gautami_007</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="ft-copy">© 2026 Nuchu Goutami · All rights reserved · Hyderabad, India</div>
+      <div class="ft-made">Made with <span>♥</span> and curiosity</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const s = window.scrollY, t = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('prog').style.width = (s / t * 100) + '%';
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(e => {
+  e.forEach(x => { if (x.isIntersecting) { x.target.classList.add('vis'); obs.unobserve(x.target); } });
+}, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Newsletter
+document.getElementById('nlBtn').addEventListener('click', function () {
+  const em = document.getElementById('nlEmail');
+  if (em.value && em.value.includes('@')) {
+    this.textContent = '✓ Subscribed!';
+    this.style.background = '#2a7a4a'; this.style.color = '#fff';
+    em.value = '';
+    setTimeout(() => { this.textContent = 'Subscribe →'; this.style.background = ''; this.style.color = ''; }, 3000);
+  } else {
+    em.style.borderColor = 'rgba(255,100,100,.7)'; em.placeholder = 'Enter a valid email';
+    setTimeout(() => { em.style.borderColor = ''; em.placeholder = 'Your email address'; }, 2200);
+  }
+});
+</script>
+</body>
+</html>
